@@ -75,7 +75,7 @@
 
   /* ---------- 主体 ---------- */
   main{padding-top:var(--bar)}
-  .panel{display:none;animation:fade .45s ease both}
+  .panel{display:none;animation:fade .45s ease both;scroll-margin-top:calc(var(--bar) + 10px)}
   .panel.is-on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   body.continuous .panel{display:block !important;animation:none}
@@ -192,7 +192,7 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#p1"><b>张 参</b><small>Digital ePortfolio</small></a>
+  <a class="brand" href="#p1" data-go="1"><b>张 参</b><small>Digital ePortfolio</small></a>
   <nav class="tabs" role="tablist" aria-label="作品集章节">
     <button class="tab" role="tab" data-p="1" aria-selected="true"><i>01</i><span>职业画像</span></button>
     <button class="tab" role="tab" data-p="2" aria-selected="false"><i>02</i><span>科技剖析</span></button>
@@ -205,7 +205,7 @@
 <main id="main">
 
   <!-- PART ONE -->
-  <section class="panel is-on" id="p1" role="tabpanel" aria-label="第一部分 个人职业画像与未来工作哲学">
+  <section class="panel is-on" id="part1" role="tabpanel" aria-label="第一部分 个人职业画像与未来工作哲学">
     <div class="partbar">
       <div class="no">Part One</div>
       <h2>个人职业画像与未来工作哲学</h2>
@@ -224,7 +224,7 @@
   </section>
 
   <!-- PART TWO -->
-  <section class="panel" id="p2" role="tabpanel" aria-label="第二部分 前沿科技深度剖析与工作重塑研究">
+  <section class="panel" id="part2" role="tabpanel" aria-label="第二部分 前沿科技深度剖析与工作重塑研究">
     <div class="partbar">
       <div class="no">Part Two</div>
       <h2>前沿科技深度剖析与工作重塑研究</h2>
@@ -244,7 +244,7 @@
   </section>
 
   <!-- PART THREE -->
-  <section class="panel" id="p3" role="tabpanel" aria-label="第三部分 未来工作场所环境与员工福祉设计">
+  <section class="panel" id="part3" role="tabpanel" aria-label="第三部分 未来工作场所环境与员工福祉设计">
     <div class="partbar">
       <div class="no">Part Three</div>
       <h2>未来工作场所环境与员工福祉设计</h2>
@@ -262,7 +262,7 @@
   </section>
 
   <!-- PART FOUR -->
-  <section class="panel" id="p4" role="tabpanel" aria-label="第四部分 学期学习反思历程与未来行动路线图">
+  <section class="panel" id="part4" role="tabpanel" aria-label="第四部分 学期学习反思历程与未来行动路线图">
     <div class="partbar">
       <div class="no">Part Four</div>
       <h2>学期学习反思历程与未来行动路线图</h2>
@@ -299,10 +299,10 @@
 (function(){
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var panels = {
-    '1':document.getElementById('p1'),
-    '2':document.getElementById('p2'),
-    '3':document.getElementById('p3'),
-    '4':document.getElementById('p4')
+    '1':document.getElementById('part1'),
+    '2':document.getElementById('part2'),
+    '3':document.getElementById('part3'),
+    '4':document.getElementById('part4')
   };
   var cur = '1';
 
@@ -340,6 +340,7 @@
       history.replaceState(null,'','#p'+id);
     }
     window.scrollTo(0,0);
+    requestAnimationFrame(function(){ window.scrollTo(0,0); });
     document.body.classList.remove('continuous');
     document.getElementById('allBtn').textContent = '连续阅读全部';
   }
@@ -348,7 +349,7 @@
     t.addEventListener('click',function(){ show(t.dataset.p); });
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){
-    b.addEventListener('click',function(){ show(b.dataset.go); });
+    b.addEventListener('click',function(e){ e.preventDefault(); show(b.dataset.go); });
   });
 
   // 键盘左右
