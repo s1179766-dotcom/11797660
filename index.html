@@ -153,20 +153,20 @@
     .tab::after{left:10px;right:10px;bottom:2px}
     .sheet figcaption{display:none}
   }
-  @media (max-width:520px){
+  @media (max-width:560px){
+    :root{--bar:92px}
+    .topbar{flex-wrap:wrap;align-content:center;padding:7px 10px 0;gap:0;height:var(--bar)}
+    .brand{width:100%;line-height:1}
+    .brand b{font-size:12.5px;letter-spacing:.1em}
+    .tabs{width:100%;margin-left:0;justify-content:space-between;gap:0;overflow:visible}
+    .tab{padding:7px 2px 9px}
     .tab i{display:none}
-    .tab span{font-size:11.5px;letter-spacing:0}
-    .tab{padding:9px 6px 10px}
-    .tab::after{left:6px;right:6px}
-    .topbar{padding:0 12px;gap:8px}
-    .brand b{font-size:13px;letter-spacing:.06em}
+    .tab span{font-size:12px;letter-spacing:0}
+    .tab::after{left:2px;right:2px;bottom:3px}
     .pager .mid{display:none}
   }
-  @media (max-width:400px){
+  @media (max-width:360px){
     .tab span{font-size:11px}
-    .tab{padding:9px 5px 10px}
-    .tab::after{left:5px;right:5px}
-    .brand b{font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
