@@ -84,7 +84,7 @@
 
 
   /* 页面 */
-  .pages{max-width:1000px;margin:0 auto;padding:clamp(26px,3.6vw,40px) clamp(10px,3vw,24px) 0}
+  .pages{max-width:min(1180px,95vw);margin:0 auto;padding:clamp(26px,3.6vw,40px) clamp(10px,3vw,24px) 0}
   figure.sheet{
     margin:0;
     position:relative;background:transparent;
@@ -94,7 +94,8 @@
   }
   figure.sheet.in{opacity:1}
   figure.sheet img{width:100%;height:auto}
-  figure.sheet figcaption{
+  figure.sheet{cursor:zoom-in}
+  figure.sheet figcaption{white-space:nowrap;
     position:absolute;right:10px;bottom:8px;
     font-size:10px;letter-spacing:.2em;color:var(--muted);
     background:rgba(239,231,214,.85);padding:2px 7px;
@@ -104,7 +105,7 @@
 
   /* 翻页 */
   .pager{
-    max-width:1000px;margin:0 auto;
+    max-width:min(1180px,95vw);margin:0 auto;
     padding:6px clamp(16px,4vw,24px) clamp(60px,8vw,90px);
     display:flex;align-items:center;justify-content:space-between;gap:14px;
     border-top:1px solid var(--line);margin-top:8px;
@@ -123,7 +124,7 @@
     border-top:1px solid var(--line);
     padding:clamp(30px,5vw,46px) clamp(16px,4vw,54px) clamp(40px,6vw,60px);
     display:flex;flex-wrap:wrap;gap:18px 34px;align-items:center;
-    max-width:1000px;margin:0 auto;
+    max-width:min(1180px,95vw);margin:0 auto;
   }
   footer .f1{font-size:12px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
   footer .f2{font-size:12px;color:var(--muted);letter-spacing:.05em;line-height:1.7}
@@ -172,8 +173,40 @@
     *{animation:none !important;transition:none !important}
     figure.sheet{opacity:1;transform:none}
   }
+
+  /* ---------- 全屏閱讀器（點擊任一頁放大，可縮放／拖動／翻頁） ---------- */
+  .viewer{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:rgba(239,231,214,.985)}
+  .viewer.on{display:flex}
+  .vbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:8px clamp(12px,3vw,24px);border-bottom:1px solid var(--line)}
+  .vcount{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+  .vhint{font-size:11px;letter-spacing:.06em;color:var(--muted);margin-left:auto}
+  .vclose{appearance:none;border:1px solid var(--line);background:none;color:var(--ink-2);
+    width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;font-family:inherit;
+    display:grid;place-items:center}
+  .vclose:hover{color:var(--gold);border-color:var(--gold)}
+  .vstage{flex:1;min-height:0;overflow:auto;padding:16px 12px 10px;cursor:grab;-webkit-overflow-scrolling:touch}
+  .vstage.grabbing{cursor:grabbing}
+  .vstage img{max-width:none;height:auto;margin:0 auto;display:block;user-select:none;-webkit-user-drag:none}
+  .vctl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-top:1px solid var(--line)}
+  .vctl button{appearance:none;border:1px solid var(--line);background:none;font-family:inherit;cursor:pointer;
+    font-size:12px;letter-spacing:.06em;color:var(--ink-2);padding:7px 13px;transition:color .2s,border-color .2s}
+  .vctl button:hover{color:var(--gold);border-color:var(--gold)}
+  .vctl button:disabled{opacity:.3;cursor:default}
+  .zoombtn{
+    position:fixed;left:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);z-index:40;
+    display:flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:inherit;font-size:12px;letter-spacing:.08em;color:var(--ink-2);
+    padding:9px 14px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(239,231,214,.92);backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;transform:translateY(6px);
+    transition:color .25s,border-color .25s,opacity .3s,transform .3s;
+  }
+  .zoombtn.on{opacity:1;pointer-events:auto;transform:none}
+  .zoombtn:hover{color:var(--gold);border-color:var(--gold)}
+  body.viewing .zoombtn{opacity:0 !important;pointer-events:none}
+
   @media print{
-    .topbar,.progress,.pager,.backtop{display:none !important}
+    .topbar,.progress,.pager,.backtop,.zoombtn,.viewer{display:none !important}
     main{padding-top:0}
     .panel{display:block !important}
     figure.sheet{box-shadow:none;border:0;opacity:1;transform:none;break-inside:avoid;page-break-inside:avoid}
@@ -200,7 +233,7 @@
   <!-- COVER / CONTENTS -->
   <section class="panel is-on" id="part0" role="tabpanel" aria-label="封面與目錄">
     <div class="pages">
-      <figure class="sheet"><img src="assets/p1-01.jpg" width="1600" height="3981" alt="作品集封面與目錄" fetchpriority="high"><figcaption>封面 · 目錄</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p1-01.jpg" width="1600" height="3981" alt="作品集封面與目錄" fetchpriority="high"><figcaption>封面 · 目錄</figcaption></figure>
     </div>
     <div class="pager">
       <button disabled>← 上一頁</button>
@@ -212,8 +245,8 @@
   <!-- PART ONE -->
   <section class="panel" id="part1" role="tabpanel" aria-label="第一部分 個人職業畫像與未來工作哲學">
     <div class="pages">
-      <figure class="sheet"><img src="assets/p1-02.jpg" width="1600" height="3981" alt="第一部分 職業畫像：走出十年舒適區，開啟探索第一步" loading="lazy"><figcaption>1 / 2</figcaption></figure>
-      <figure class="sheet"><img src="assets/p1-03.jpg" width="1600" height="3981" alt="第一部分 職業畫像：AI 重塑職場匯報邏輯，效率預期與真實成本的鴻溝" loading="lazy"><figcaption>2 / 2</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p1-02.jpg" width="1600" height="3981" alt="第一部分 職業畫像：走出十年舒適區，開啟探索第一步" loading="lazy"><figcaption>1 / 2</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p1-03.jpg" width="1600" height="3981" alt="第一部分 職業畫像：AI 重塑職場匯報邏輯，效率預期與真實成本的鴻溝" loading="lazy"><figcaption>2 / 2</figcaption></figure>
     </div>
     <div class="pager">
       <button data-go="0">← 封面 · 目錄</button>
@@ -225,10 +258,10 @@
   <!-- PART TWO -->
   <section class="panel" id="part2" role="tabpanel" aria-label="第二部分 前沿科技深度剖析與工作重塑研究">
     <div class="pages">
-      <figure class="sheet"><img src="assets/p2-01.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>1 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p2-02.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>2 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p2-03.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>3 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p2-04.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>4 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p2-01.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>1 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p2-02.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>2 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p2-03.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>3 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p2-04.jpg" width="1600" height="3981" alt="第二部分 前沿科技深度剖析" loading="lazy"><figcaption>4 / 4</figcaption></figure>
     </div>
     <div class="pager">
       <button data-go="1">← 第一章：職業畫像</button>
@@ -240,8 +273,8 @@
   <!-- PART THREE -->
   <section class="panel" id="part3" role="tabpanel" aria-label="第三部分 未來工作場所環境與員工福祉設計">
     <div class="pages">
-      <figure class="sheet"><img src="assets/p3-01.jpg" width="1600" height="3981" alt="第三部分 工作場所環境與員工福祉設計" loading="lazy"><figcaption>1 / 2</figcaption></figure>
-      <figure class="sheet"><img src="assets/p3-02.jpg" width="1600" height="3981" alt="第三部分 工作場所環境與員工福祉設計" loading="lazy"><figcaption>2 / 2</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p3-01.jpg" width="1600" height="3981" alt="第三部分 工作場所環境與員工福祉設計" loading="lazy"><figcaption>1 / 2</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p3-02.jpg" width="1600" height="3981" alt="第三部分 工作場所環境與員工福祉設計" loading="lazy"><figcaption>2 / 2</figcaption></figure>
     </div>
     <div class="pager">
       <button data-go="2">← 第二章：科技剖析</button>
@@ -253,10 +286,10 @@
   <!-- PART FOUR -->
   <section class="panel" id="part4" role="tabpanel" aria-label="第四部分 學期學習反思歷程與未來行動路線圖">
     <div class="pages">
-      <figure class="sheet"><img src="assets/p4-01.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>1 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p4-02.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>2 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p4-03.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>3 / 4</figcaption></figure>
-      <figure class="sheet"><img src="assets/p4-04.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>4 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p4-01.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>1 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p4-02.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>2 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p4-03.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>3 / 4</figcaption></figure>
+      <figure class="sheet" title="點擊放大閱讀"><img src="assets/p4-04.jpg" width="1600" height="3981" alt="第四部分 學習反思與未來行動路線" loading="lazy"><figcaption>4 / 4</figcaption></figure>
     </div>
     <div class="pager">
       <button data-go="3">← 第三章：福祉設計</button>
@@ -278,6 +311,22 @@
 </main>
 
 <button class="backtop" id="top" aria-label="回到頂部">↑</button>
+<button class="zoombtn" id="zoomBtn" aria-label="放大閱讀">⤢ 放大閱讀</button>
+
+<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-label="頁面閱讀器">
+  <div class="vbar">
+    <button class="vclose" id="vClose" aria-label="關閉">✕</button>
+    <span class="vcount" id="vCount">1 / 1</span>
+    <span class="vhint">滾動看全頁 · 拖動平移 · ← → 翻頁 · Esc 關閉</span>
+  </div>
+  <div class="vstage" id="vStage"><img id="vImg" alt=""></div>
+  <div class="vctl">
+    <button data-z="-1" aria-label="縮小">−</button>
+    <button data-z="1">適合寬度</button>
+    <button data-z="+1" aria-label="放大">＋</button>
+    <button data-z="2">放大 2 倍</button>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -290,6 +339,7 @@
     '4':document.getElementById('part4')
   };
   var cur = '0';
+  var viewer = {open:false, i:0, zoom:1, list:[]};
 
   function sheets(panel){
     return Array.prototype.slice.call(panel.querySelectorAll('figure.sheet'));
@@ -332,6 +382,7 @@
       }
     }
     reveal(panels[id]);
+    setTimeout(syncZoomBtn,60);
     if(push !== false && location.hash !== '#p'+id){
       history.replaceState(null,'','#p'+id);
     }
@@ -350,6 +401,7 @@
 
   // 键盘左右
   document.addEventListener('keydown',function(e){
+    if(viewer.open) return;
     if(document.body.classList.contains('continuous')) return;
     if(e.metaKey||e.ctrlKey||e.altKey) return;
     var n = parseInt(cur,10);
@@ -403,12 +455,141 @@
     }
   });
 
+  var zoomBtn = document.getElementById('zoomBtn');
+  function syncZoomBtn(){
+    if(!zoomBtn) return;
+    var pager = panels[cur] ? panels[cur].querySelector('.pager') : null;
+    var covered = false;
+    if(pager){
+      var r = pager.getBoundingClientRect();
+      if(r.top < window.innerHeight - 16) covered = true;
+    }
+    zoomBtn.classList.toggle('on', !covered);
+  }
+  window.addEventListener('scroll', syncZoomBtn, {passive:true});
+  window.addEventListener('resize', syncZoomBtn);
+
   function syncTabFade(){
     var nav=document.querySelector('.tabs');
     if(nav) nav.classList.toggle('is-scroll', nav.scrollWidth > nav.clientWidth + 4);
   }
   window.addEventListener('resize',syncTabFade);
   setTimeout(syncTabFade,300);
+  setTimeout(syncZoomBtn,320);
+
+  // ---------- 全屏閱讀器 ----------
+  (function(){
+    var el=document.getElementById('viewer'), stage=document.getElementById('vStage'),
+        img=document.getElementById('vImg'), cnt=document.getElementById('vCount');
+
+    function fitBase(){ return Math.min(stage.clientWidth-26, 1600); }
+    function applyZoom(){
+      var w=Math.round(fitBase()*viewer.zoom);
+      img.style.width=w+'px';
+      if(viewer.zoom<=1.001){ stage.scrollLeft=0; }
+    }
+    function paint(){
+      var item=viewer.list[viewer.i];
+      if(!item) return;
+      img.src=item.src; img.alt=item.alt||'';
+      cnt.textContent=(viewer.i+1)+' / '+viewer.list.length;
+      viewer.zoom=1; applyZoom(); stage.scrollTop=0; stage.scrollLeft=0;
+    }
+    function collect(){
+      var out=[];
+      sheets(panels[cur]).forEach(function(f){
+        var im=f.querySelector('img');
+        if(im) out.push({src:im.getAttribute('src'), alt:im.getAttribute('alt')});
+      });
+      return out;
+    }
+    function openAt(i){
+      viewer.list=collect();
+      if(!viewer.list.length) return;
+      viewer.i=Math.max(0,Math.min(i,viewer.list.length-1));
+      viewer.open=true;
+      document.body.classList.add('viewing');
+      el.classList.add('on'); el.setAttribute('aria-hidden','false');
+      paint();
+      document.getElementById('vClose').focus({preventScroll:true});
+    }
+    function close(){
+      viewer.open=false;
+      document.body.classList.remove('viewing');
+      el.classList.remove('on'); el.setAttribute('aria-hidden','true');
+      img.removeAttribute('src');
+    }
+    function step(d){
+      var n=viewer.i+d;
+      if(n<0||n>=viewer.list.length) return;
+      viewer.i=n; paint();
+    }
+    viewer.openAt=openAt; viewer.close=close;
+
+    // 点击任意一页放大
+    Array.prototype.forEach.call(document.querySelectorAll('figure.sheet'),function(f){
+      f.addEventListener('click',function(){
+        var list=sheets(f.closest('.panel'));
+        openAt(list.indexOf(f));
+      });
+    });
+    document.getElementById('zoomBtn').addEventListener('click',function(){ openAt(0); });
+    document.getElementById('vClose').addEventListener('click',close);
+    el.addEventListener('click',function(e){ if(e.target===el) close(); });
+
+    // 缩放按钮
+    Array.prototype.forEach.call(el.querySelectorAll('[data-z]'),function(b){
+      b.addEventListener('click',function(){
+        var z=b.dataset.z;
+        if(z==='1'){ viewer.zoom=1; }
+        else if(z==='2'){ viewer.zoom=2; }
+        else { viewer.zoom=Math.max(1,Math.min(3,viewer.zoom+parseFloat(z))); }
+        applyZoom();
+        if(viewer.zoom>1){ // 放大时把视口移到点击位置附近（居中）
+          stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+        }
+      });
+    });
+
+    // 拖拽平移
+    var drag=null;
+    stage.addEventListener('pointerdown',function(e){
+      if(e.button!==0) return;
+      drag={x:e.clientX,y:e.clientY,l:stage.scrollLeft,t:stage.scrollTop};
+      stage.classList.add('grabbing');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove',function(e){
+      if(!drag) return;
+      stage.scrollLeft=drag.l-(e.clientX-drag.x);
+      stage.scrollTop =drag.t-(e.clientY-drag.y);
+    });
+    function endDrag(e){
+      if(!drag) return;
+      drag=null; stage.classList.remove('grabbing');
+      try{ stage.releasePointerCapture(e.pointerId); }catch(_){}
+    }
+    stage.addEventListener('pointerup',endDrag);
+    stage.addEventListener('pointercancel',endDrag);
+
+    // 双击切换 1× / 2×
+    stage.addEventListener('dblclick',function(){
+      viewer.zoom = viewer.zoom>1.2 ? 1 : 2;
+      applyZoom();
+    });
+
+    // 阅读器内快捷键
+    document.addEventListener('keydown',function(e){
+      if(!viewer.open) return;
+      if(e.key==='Escape'){ close(); return; }
+      if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+      if(e.key==='+'||e.key==='='){ e.preventDefault(); viewer.zoom=Math.min(3,viewer.zoom+.25); applyZoom(); }
+      if(e.key==='-'){ e.preventDefault(); viewer.zoom=Math.max(1,viewer.zoom-.25); applyZoom(); }
+    });
+
+    window.addEventListener('resize',function(){ if(viewer.open) applyZoom(); });
+  })();
 
   // 初始路由
   var h=location.hash.replace('#','');
